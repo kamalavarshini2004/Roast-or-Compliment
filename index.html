@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Roast or Compliment? Emoji Race</title>
+    <style>
+        html, body { height:100%; margin:0; padding:0;}
+        body {
+            min-height:100vh;
+            margin:0;
+            background: linear-gradient(120deg, #fbb8e9 0%, #b8e0ff 49%, #ffc4f9 86%, #a7ffd2 100%);
+            background-size: 1000% 1000%;
+            animation: aurora 18s ease-in-out infinite alternate;
+            font-family: 'Quicksand', 'Comic Sans MS', 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        @keyframes aurora {
+            0% {background-position:0% 50%;}
+            50%{background-position:100% 44%;}
+            100%{background-position:0% 50%;}
+        }
+        /* Animated sparkles */
+        .sparkle {
+            position: fixed;
+            pointer-events:none;
+            z-index:1;
+            width:32px; height:32px;
+            animation: sparkle-move 9s linear infinite;
+            opacity:0.65;
+            filter: blur(1px) brightness(1.2);
+        }
+        @keyframes sparkle-move {
+            0%   {transform: translateY(110vh) scale(0.7); opacity:0.9;}
+            67%  {opacity:1;}
+            100% {transform: translateY(-20vh) scale(1.2); opacity:0;}
+        }
+        .centerbox {
+            max-width:490px;
+            margin:42px auto 0 auto;
+            background: none !important;
+            border-radius:30px;
+            padding:36px 28px 34px 28px;
+            box-shadow: 0 10px 48px #e78ffe60;
+            text-align:center;
+        }
+        .hide { display:none; }
+        input[type='text'] {
+            padding:13px;font-size:1.19em; margin:15px 0 11px 0;
+            border-radius:12px; border:2px solid #efb9fa;
+            background: #fff7fa; color:#be3e9e;
+            font-family:'Quicksand', 'Comic Sans MS', 'Segoe UI',cursive,sans-serif;
+            font-weight:600;
+            box-shadow: 0 2px 7px #f7cff9ac;
+            transition:.13s;
+        }
+        input[type="text"]:focus {
+            border-color: #ff6cf1;
+            outline:2px solid #ffd3ff;
+            background:#f6fff0;
+        }
+        button {
+            margin:14px; padding:14px 38px; font-size:1.19em;
+            border:none; border-radius:2em;
+            background: linear-gradient(90deg,#ff86d7,#aeb8f0 70%,#ffdf90 110%);
+            color:#933acf; font-weight:900;
+            cursor:pointer; box-shadow:0 2.5px 16px #faafc8a0;
+            transition:.12s;
+            font-family:'Quicksand', 'Comic Sans MS', 'Segoe UI', cursive,sans-serif;
+            letter-spacing:0.07em;
+            font-size:1.15em;
+            text-shadow:0 1.5px 15px #9fcadea7;
+        }
+        button:hover {
+            background:linear-gradient(90deg,#ffdf90,#aeb8f0 70%,#ff86d7 110%);
+            color:#ea3e9b; transform:scale(1.06);
+        }
+        #question {
+            margin:32px 0 17px; font-size:1.37em; min-height:60px;
+            opacity:0; transform:translateY(-12px);
+            transition:all 0.7s;
+            color: #d2007d;
+            font-family: 'Pacifico','Quicksand',sans-serif;
+            letter-spacing:0.05em;
+            text-shadow: 0 2px 19px #fff3f6c0, 0 6px 8px #e094af11;
+        }
+        #question.active { opacity:1; transform: translateY(0);}
+        #player-turn {
+            margin-bottom: 14px; font-size:1.2em; font-weight:bold;
+            letter-spacing:0.02em; color:#6f00be;
+            text-shadow:0 0 22px #fff4ff,0 0 18px #ab76d7;
+            font-family:'Pacifico','Quicksand',cursive; font-size:1.23em;
+        }
+        /* --- The new 3D, dark, high-contrast font style for player names --- */
+        .stylish-name {
+            font-size: 1.24em;
+            background: none;
+            color: #283167; /* A deep blue-violet, always visible on pastels */
+            font-family:'Pacifico','Quicksand',cursive,sans-serif;
+            font-weight:900;
+            /* 3D text effect: bright top, shadow below + glowing highlight */
+            text-shadow:
+                0 3px 0 #fff,
+                0 7px 22px #000,
+                0 2px 0 #8792b7,
+                0 1px 0 #fff,
+                0 3px 14px #aecbff,
+                0 0 10px #b39ddb;
+            padding:0 11px 0 7px;
+            border-radius:12px;
+            letter-spacing:0.03em;
+            animation: wiggle 1.47s infinite alternate;
+            position:relative;
+        }
+        .stylish-name.active-turn {
+            animation: nudge 1.1s infinite alternate, wiggle 1.47s infinite alternate;
+            filter: brightness(1.27);
+            text-shadow:
+                0 4px 0 #fff,
+                0 10px 24px #000,
+                0 2px 0 #90aaff,
+                0 4px 20px #71b7ff,
+                0 0 15px #fff5,
+                0 0 22px #379fff;
+        }
+        @keyframes wiggle { 0%{transform:rotate(-1.5deg);} 100%{transform:rotate(1.7deg);} }
+        @keyframes nudge {0%{filter:brightness(1.18);}100%{filter:brightness(1.45) drop-shadow(0 0 12px #fffccfa3);}}
+        .icon-cute { font-size:1.07em; vertical-align:middle; animation:bop 1s infinite alternate;}
+        @keyframes bop { 0%{transform:scale(1);}100%{transform:scale(1.16);} }
+        #scoreboard {
+            margin:28px 0 3px 0; padding:17px 0 14px 0;
+            background: rgba(255,255,255,0.12);
+            border-radius:26px;
+            box-shadow:0 4px 13px #fff2fa26;
+        }
+        .race-track { display:flex; flex-direction:column; gap:17px; justify-content:center; align-items:center;}
+        .race-row { display:flex; align-items:center;}
+        .nickname {
+            min-width:80px; text-align:right; font-size:1.19em; margin-right:10px;
+            color:#ffb961;
+            text-shadow: 0 2px 11px #fff9, 0 0 14px #fffc;
+            letter-spacing:0.01em;
+            font-family:'Pacifico','Quicksand',cursive;
+        }
+        .racer-cell {
+            width:39px; height:39px; display:flex; align-items:center; justify-content:center; margin:0 2px;
+            border-radius:10px; background:transparent;
+        }
+        .flag { font-size:2em; }
+        .bounce { animation: bounce .74s infinite alternate;}
+        @keyframes bounce { to { transform: translateY(-8px) scale(1.18); }}
+        .winner-effect { animation: winnerpop 2s infinite alternate; text-shadow:0 0 15px #fff9b8; }
+        @keyframes winnerpop { to { filter:brightness(2.15) drop-shadow(0 0 26px #fff7cd); } }
+        .balloon, .firework {
+            position:fixed;z-index:111;left: 50%;
+            font-size:3em;opacity:0.93;pointer-events:none;
+        }
+        .balloon { animation: balloonup 2.11s forwards;}
+        @keyframes balloonup { 0% {bottom:0;} 100%{bottom:93%;opacity:0;}}
+        .firework { animation: explode 1.1s forwards;}
+        @keyframes explode { 0%{transform:scale(0.32); opacity:1;} 90%{opacity:1;} 100% {transform:scale(2.22); opacity:0;} }
+        #result-msg {
+            margin-top:18px; font-size:1.15em; min-height:32px; font-weight:bold;
+            color: #fc84a1; letter-spacing:0.02em; text-shadow:0 0 16px #fff;
+        }
+        /* Stylish pink footer credit */
+        .footer-credit {
+            position: fixed;
+            left: 0; bottom: 0; width: 100vw;
+            text-align: center;
+            font-family: 'Pacifico', 'Quicksand', cursive, sans-serif;
+            font-size: 1.22em;
+            color: #ff3995;
+            padding: 10px 0 8px 0;
+            background: none;
+            pointer-events: none;
+            letter-spacing: 0.07em;
+            z-index: 9999;
+            text-shadow: 0 4px 14px #fff3, 0 0 13px #ff9ec0, 0 1px 0 #fff;
+        }
+        @media (max-width:500px) {
+            .footer-credit { font-size:1em;}
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css?family=Pacifico|Quicksand:700&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- Cute animated sparkles across the screen -->
+<script>
+for(let s=0;s<16;s++){
+    let sp = document.createElement('span');
+    sp.className='sparkle';
+    sp.innerHTML=['✨','💖','⭐','🌈','🥺','🎀','🌟'][(Math.random()*7)|0];
+    sp.style.left = (Math.random()*96)+'vw';
+    sp.style.animationDelay = (-1.7+Math.random()*10)+'s';
+    sp.style.fontSize = (1.3+Math.random()*2.7)+'em';
+    document.body.appendChild(sp);
+}
+</script>
+<div class="centerbox" id="setup-box">
+    <h2><span class="icon-cute">💫</span> Roast or Compliment? <span class="icon-cute">💖</span></h2>
+    <p style="font-size:1.17em;color:#8929b5;font-family:'Pacifico',cursive;">How many players?</p>
+    <button onclick="setPlayers(1)">1 Player</button>
+    <button onclick="setPlayers(2)">2 Players</button>
+    <button onclick="setPlayers(3)">3 Players</button>
+</div>
+<div class="centerbox hide" id="name-box">
+    <h2><span class="icon-cute">✨</span> Player Names <span class="icon-cute">🐾</span></h2>
+    <form id="name-form"></form>
+    <button onclick="startGame()">Start Game</button>
+</div>
+<div class="centerbox hide" id="game-box">
+    <div id="player-turn"></div>
+    <div id="question"></div>
+    <button onclick="answer('compliment')" id="complBtn">Compliment</button>
+    <button onclick="answer('roast')" id="roastBtn">Roast</button>
+    <div id="result-msg"></div>
+    <div id="scoreboard"></div>
+</div>
+<!-- Pink stylish footer credit -->
+<div class="footer-credit">developed by kamalavarshini ramesh</div>
+<script>
+    const emojiChoices = ["🦄","🐱","🐧"];
+    const compliments = [
+        "You light up the room (even on Zoom)!",
+        "Your code is clean…and your shoes are even cleaner.",
+        "Nice work! Even your plants are proud!",
+        "You're smarter than a calculator!",
+        "You put the 'pro' in 'problem solver'!",
+        "You debug faster than the speed of light!",
+        "You're sweeter than a double rainbow.",
+        "With you, bugs become butterflies!",
+        "You're the cherry on my code sundae."
+    ];
+    const roasts = [
+        "I've seen smart fridges with more RAM than you.",
+        "Did you code this with your feet?",
+        "You're like a cloud—when you disappear, the day is better.",
+        "If laziness was an Olympic sport, you'd win a gold medal.",
+        "Is your brain an app in beta? Lots of bugs detected!",
+        "Your code runs like dial-up Internet: slooooow.",
+        "You call that 'optimized'? Even a snail's faster!",
+        "Your logic is so fuzzy, even teddy bears are jealous.",
+        "Are you a recursion? Because you keep making the same mistakes."
+    ];
+    let requiredToWin = 10;
+    let players = [];
+    let turn = 0;
+    let currentPhraseType = "", currentPhrase = "";
+
+    function setPlayers(num) {
+        document.getElementById('setup-box').classList.add('hide');
+        document.getElementById('name-box').classList.remove('hide');
+        let form = document.getElementById('name-form');
+        form.innerHTML = "";
+        for (let i = 1; i <= num; i++)
+            form.innerHTML += `<div>
+                <input type="text" placeholder="Player ${i} Name" id="pname${i}" maxlength="14" required></div>`;
+    }
+
+    function startGame() {
+        let form = document.getElementById('name-form');
+        players = [];
+        let numInputs = form.querySelectorAll('input').length;
+        for (let i=0;i<numInputs;i++) {
+            let val = form.querySelectorAll('input')[i].value.trim();
+            if(!val) { alert("Please enter all names!"); return;}
+            players.push({ name: val, emoji: emojiChoices[i], score:0, cell:0 });
+        }
+        document.getElementById('name-box').classList.add('hide');
+        document.getElementById('game-box').classList.remove('hide');
+        renderScoreboard();
+        nextTurn();
+    }
+
+    function nextTurn() {
+        let p = players[turn];
+        renderScoreboard();
+        document.getElementById('player-turn').innerHTML = `It’s <span class="stylish-name active-turn">${p.name} ${p.emoji} <span class="icon-cute">✨</span></span>'s turn`;
+        genPhrase();
+    }
+
+    function genPhrase() {
+        if(Math.random()<0.5) {
+            currentPhraseType = "roast";
+            currentPhrase = roasts[Math.floor(Math.random()*roasts.length)];
+        } else {
+            currentPhraseType = "compliment";
+            currentPhrase = compliments[Math.floor(Math.random()*compliments.length)];
+        }
+        let q = document.getElementById('question');
+        q.textContent = currentPhrase;
+        q.classList.remove("active");
+        setTimeout(()=>q.classList.add("active"),17);
+        document.getElementById('result-msg').textContent = "";
+    }
+
+    function answer(choice) {
+        let me = players[turn];
+        const iconsYay = ["💖","⭐","🌟","🎉","🥳","🧸"];
+        const iconsOops = ["🌧️","💤","😅","🦥","😓"];
+        if(choice == currentPhraseType) {
+            me.score = Math.min(me.score+1, requiredToWin);
+            me.cell = me.score;
+            showResultEffect("Correct! So cute! "+iconsYay[Math.floor(Math.random()*iconsYay.length)], turn, true);
+        } else {
+            if(me.score>0) me.score--;
+            me.cell = me.score;
+            showResultEffect("Oops! Wrong answer. "+iconsOops[Math.floor(Math.random()*iconsOops.length)], turn, false);
+        }
+        renderScoreboard();
+        if(me.score === requiredToWin) {
+            showWinner(me, turn);
+            return;
+        }
+        turn = (turn+1)%players.length;
+        setTimeout(nextTurn,1160);
+    }
+
+    function renderScoreboard() {
+        let out = `<div class="race-track">`;
+        for(let i=0;i<players.length;i++) {
+            let playerRow = `<span class="nickname"><span class="stylish-name${turn===i?' active-turn':''}">${players[i].name}</span></span>`;
+            let cells = "";
+            for(let c=0;c<=requiredToWin;c++) {
+                if (c === players[i].cell) {
+                    let classes = "racer-cell";
+                    if(players[i].score===requiredToWin) classes+=" winner-effect";
+                    cells += `<span class="${classes}" style="font-size:1.6em;position: relative;" id="emoji${i}">${players[i].emoji}<span class="icon-cute" style="position: absolute; left:20px; top:3px;">${i%2==0?"💗":"💫"}</span></span>`;
+                } else if (c===requiredToWin) {
+                    cells += `<span class="racer-cell flag"><span style="position:relative;">🏁<span class="icon-cute" style="position:absolute; font-size:.78em;top:-8px;left:20px;">🎀</span></span></span>`;
+                } else {
+                    cells += `<span class="racer-cell"></span>`;
+                }
+            }
+            out += `<div class="race-row">
+                    ${playerRow}
+                    ${cells}
+                 </div>`;
+        }
+        out += `</div>`;
+        document.getElementById('scoreboard').innerHTML = out;
+    }
+
+    function showResultEffect(msg, idx, yay=true) {
+        let el = document.getElementById('result-msg');
+        el.textContent = msg;
+        bounceEmoji(idx, !yay);
+    }
+    function bounceEmoji(idx, sad=false) {
+        let el = document.getElementById('emoji'+idx);
+        el.classList.add('bounce');
+        if(sad) el.textContent = players[idx].emoji+"😿";
+        setTimeout(()=>{ el.classList.remove('bounce'); el.textContent = players[idx].emoji; },700);
+    }
+
+    function showWinner(p, idx) {
+        renderScoreboard();
+        for(let i=0;i<8;i++)
+            launchBalloon();
+        for(let i=0;i<8;i++)
+            setTimeout(launchFirework, 670+i*180);
+        setTimeout(()=>{
+            document.getElementById('game-box').innerHTML = `
+                <h2>🎉 <span class="icon-cute">🌟</span> Winner! <span class="icon-cute">🎀</span> 🎉</h2>
+                <div style="font-size:2.36em;"><span class="stylish-name winner-effect" style="font-size:1.21em;">${p.name}</span> ${p.emoji}</div>
+                <p style="font-size:1.21em; color:#ffbbe2;margin:20px;">Congratulations, so cute and smart! 🥳</p>
+                <button onclick="window.location.reload()">Play Again</button>`;
+        },2030);
+    }
+    function launchBalloon() {
+        let b = document.createElement('span');
+        b.className="balloon";
+        b.textContent = ["🎈","🎊","🎈","💗"][Math.floor(Math.random()*4)];
+        b.style.left = (18+Math.random()*64)+"vw";
+        document.body.appendChild(b);
+        setTimeout(()=>document.body.removeChild(b),2200);
+    }
+    function launchFirework() {
+        let f = document.createElement('span');
+        f.className="firework";
+        f.textContent = "✨";
+        f.style.left = (18+Math.random()*63)+"vw";
+        f.style.top = (37+Math.random()*41)+"vh";
+        document.body.appendChild(f);
+        setTimeout(()=>document.body.removeChild(f),1200);
+    }
+</script>
+</body>
+</html>
